@@ -141,7 +141,12 @@ fn listing_of(event: &Value, name: &str) -> Option<Listing> {
 /// Whether `event` is the author's NIP-09 deletion of the Listing `coordinate` names:
 /// validly signed by the author and at or after the Listing's `created_at`.
 fn deletes(event: &Value, author: &str, coordinate: &str, created: u64) -> bool {
-    authentic(event, 5, author) && event["created_at"].as_u64().unwrap_or(0) >= created
+    authentic(event, 5, author)
+        && event["created_at"].as_u64().unwrap_or(0) >= created
+        && event["tags"].as_array().is_some_and(|tags| {
+            tags.iter()
+                .any(|tag| tag[0] == "a" && tag[1].as_str() == Some(coordinate))
+        })
 }
 
 /// Read the Listing at `coordinate` and its author's Profile from `relays`: the newest
